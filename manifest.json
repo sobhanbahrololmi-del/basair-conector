@@ -1,18 +1,15 @@
 {
-  "id": "/",
   "name": "درگاه مرکزی مجموعه بصائر",
   "short_name": "بصائر",
   "description": "مرکز دسترسی یکپارچه به سامانه‌های مجموعه فرهنگی بصائر",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "browser"],
   "orientation": "any",
   "dir": "rtl",
   "lang": "fa",
   "background_color": "#101216",
   "theme_color": "#101216",
-  "categories": ["productivity", "business"],
   "icons": [
     {
       "src": "icons/icon-192.png",

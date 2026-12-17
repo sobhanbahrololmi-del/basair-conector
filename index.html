@@ -51,13 +51,23 @@ button,input{font:inherit}button{cursor:pointer}.shell{max-width:1180px;margin:a
 .viewer iframe{border:0;background:white;flex:1;width:100%;height:100%}
 .pwa-tip{font-size:10px;color:#b9ad91;line-height:1.8;margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(200,169,107,.06);border:1px solid rgba(200,169,107,.15)}
 @media(max-width:650px){.backup-grid{grid-template-columns:1fr}.backup-item{align-items:flex-start;flex-direction:column}.shell{padding:18px 16px 25px}.hero{padding:34px 0 18px}.cards{grid-template-columns:1fr;gap:12px}.system-card{min-height:170px;padding:18px}.settings-grid{grid-template-columns:1fr}.brand-name{font-size:15px}.modal{padding:20px}.footer{gap:12px;align-items:flex-start;flex-direction:column}.dynamic-island{top:10px;padding:5px 6px}.island-btn{padding:7px 11px;font-size:10px}}
+
+.pwa-diag{margin-top:22px;border:1px solid var(--line);border-radius:16px;background:rgba(0,0,0,.18);padding:14px 16px;font-size:11px}
+.pwa-diag h3{margin:0 0 10px;font-size:12px;color:var(--gold2)}
+.pwa-diag ul{margin:0;padding:0;list-style:none}
+.pwa-diag li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05);color:#c8c4ba}
+.pwa-diag li:last-child{border-bottom:0}
+.pwa-diag .ok{color:#9cc7a9}.pwa-diag .bad{color:#e49a90}.pwa-diag .wait{color:#b9ad91}
+.pwa-diag .hint{margin-top:10px;line-height:1.8;color:#b9ad91;font-size:10px}
+.pwa-diag code{font-family:ui-monospace,monospace;font-size:10px;color:#d7d2c8}
+
 </style>
 </head>
 <body>
 <div class="shell" id="home">
  <header class="topbar">
   <div class="brand">
-   <div class="brand-mark"><img src="icons/icon-192.png" alt="بصائر" width="48" height="48"></div>
+   <div class="brand-mark"><img src="icons/icon-192.png" alt="بصائر" width="48" height="48" onerror="this.style.display='none';this.parentNode.textContent='ب'"></div>
    <div>
     <div class="brand-name">مجموعه فرهنگی بصائر</div>
     <div class="brand-sub">مرکز دسترسی سامانه‌ها</div>
@@ -100,6 +110,20 @@ button,input{font:inherit}button{cursor:pointer}.shell{max-width:1180px;margin:a
   <div class="backup-grid" id="backupGrid"></div>
   <div class="backup-note">پشتیبان مرکزی در حافظه همین مرورگر ذخیره می‌شود. برای ارسال خودکار، باید دکمه پشتیبان‌گیری داخل هر سامانه نیز به درگاه متصل شود. تا آن زمان می‌توانی فایل پشتیبان را از همین بخش دستی وارد کنی.</div>
  </section>
+ 
+ <section class="pwa-diag" id="pwaDiag" aria-label="وضعیت نصب برنامه">
+  <h3>وضعیت PWA / نصب برنامه</h3>
+  <ul id="pwaDiagList">
+   <li><span>پروتکل امن (HTTPS)</span><span class="wait" data-k="https">…</span></li>
+   <li><span>فایل manifest.json</span><span class="wait" data-k="manifest">…</span></li>
+   <li><span>آیکون ۱۹۲</span><span class="wait" data-k="i192">…</span></li>
+   <li><span>آیکون ۵۱۲</span><span class="wait" data-k="i512">…</span></li>
+   <li><span>Service Worker</span><span class="wait" data-k="sw">…</span></li>
+   <li><span>رویداد نصب کروم</span><span class="wait" data-k="bip">…</span></li>
+  </ul>
+  <div class="hint" id="pwaDiagHint">اگر موردی قرمز بود، همان را برطرف کنید. آدرس فعلی: <code id="pwaUrl"></code></div>
+ </section>
+
  <footer class="footer"><span>درگاه مرکزی سامانه‌های مجموعه بصائر</span><strong>یکپارچگی در دسترسی؛ استقلال در عملکرد</strong></footer>
 </div>
 
@@ -323,22 +347,75 @@ window.addEventListener('message',async event=>{
  }
 });
 
-/* —— PWA install —— */
-function registerServiceWorker(){
- if(!('serviceWorker' in navigator))return;
- navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(err=>console.warn('SW register failed',err));
+/* —— PWA install + diagnostics —— */
+function setDiag(key, ok, msg){
+ const el=document.querySelector('[data-k="'+key+'"]');
+ if(!el)return;
+ el.className=ok?'ok':'bad';
+ el.textContent=msg;
 }
+async function runPwaDiagnostics(){
+ const urlEl=$('pwaUrl');
+ if(urlEl)urlEl.textContent=location.href;
+ const isSecure=location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
+ setDiag('https', isSecure, isSecure?'باشه':'خیر — نصب فقط روی HTTPS');
+ // manifest
+ try{
+  const r=await fetch('manifest.json',{cache:'no-cache'});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const m=await r.json();
+  const icons=(m.icons||[]).map(i=>i.sizes).join(', ');
+  const hasDisplay=['standalone','fullscreen','minimal-ui'].includes(m.display);
+  if(!m.name&&!m.short_name)throw new Error('name ندارد');
+  if(!m.start_url)throw new Error('start_url ندارد');
+  if(!hasDisplay)throw new Error('display نامعتبر');
+  setDiag('manifest', true, 'باشه');
+ }catch(e){setDiag('manifest', false, 'خطا: '+(e.message||e));}
+ // icons
+ for(const [key,path] of [['i192','icons/icon-192.png'],['i512','icons/icon-512.png']]){
+  try{
+   const r=await fetch(path,{cache:'no-cache'});
+   if(!r.ok)throw new Error('HTTP '+r.status);
+   const ct=(r.headers.get('content-type')||'');
+   if(ct && !ct.includes('image') && !ct.includes('octet')){ /* soft */ }
+   setDiag(key, true, 'باشه');
+  }catch(e){setDiag(key, false, 'یافت نشد');}
+ }
+ // SW
+ if(!('serviceWorker' in navigator)){
+  setDiag('sw', false, 'پشتیبانی نمی‌شود');
+ }else{
+  try{
+   const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./'});
+   setDiag('sw', true, reg.active||reg.waiting||reg.installing?'ثبت شد':'در حال نصب');
+  }catch(e){setDiag('sw', false, String(e.message||e));}
+ }
+ // bip status default
+ if(!deferredInstallPrompt){
+  setDiag('bip', isSecure, isSecure?'هنوز نیامده (عادی است)':'به‌خاطر HTTP نمی‌آید');
+ }
+ const hint=$('pwaDiagHint');
+ if(hint && !isSecure){
+  hint.innerHTML='الان روی <code>'+location.protocol+'</code> هستید. کروم فقط روی <b>HTTPS</b> (مثل GitHub Pages) اجازه نصب می‌دهد. فایل محلی یا http کار نمی‌کند.';
+ }
+}
+function registerServiceWorker(){ runPwaDiagnostics(); }
 window.addEventListener('beforeinstallprompt',(e)=>{
  e.preventDefault();
  deferredInstallPrompt=e;
  $('installBtn').classList.add('show');
+ setDiag('bip', true, 'آماده نصب');
 });
 window.addEventListener('appinstalled',()=>{
  deferredInstallPrompt=null;
  $('installBtn').classList.remove('show');
+ setDiag('bip', true, 'نصب شد');
 });
 $('installBtn').addEventListener('click',async()=>{
- if(!deferredInstallPrompt)return;
+ if(!deferredInstallPrompt){
+  alert('کروم هنوز رویداد نصب را نفرستاده. بخش «وضعیت PWA» پایین صفحه را ببینید. اگر همه سبز است، از منوی کروم → Install app / نصب برنامه هم می‌توانید امتحان کنید.');
+  return;
+ }
  deferredInstallPrompt.prompt();
  await deferredInstallPrompt.userChoice;
  deferredInstallPrompt=null;
