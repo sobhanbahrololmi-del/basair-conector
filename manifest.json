@@ -1,0 +1,42 @@
+{
+  "id": "/",
+  "name": "درگاه مرکزی مجموعه بصائر",
+  "short_name": "بصائر",
+  "description": "مرکز دسترسی یکپارچه به سامانه‌های مجموعه فرهنگی بصائر",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "browser"],
+  "orientation": "any",
+  "dir": "rtl",
+  "lang": "fa",
+  "background_color": "#101216",
+  "theme_color": "#101216",
+  "categories": ["productivity", "business"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
