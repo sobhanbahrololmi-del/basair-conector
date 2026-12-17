@@ -1,60 +1,30 @@
 # درگاه مرکزی مجموعه بصائر
 
-PWA آماده برای GitHub Pages.
+## فایل‌هایی که باید در ریشه مخزن GitHub باشند
 
-## ساختار فایل‌ها (باید دقیقاً همین باشد)
+همه این‌ها **کنار هم** در یک پوشه (ریشه Pages):
 
 ```
-├── index.html
-├── manifest.json
-├── sw.js
-├── icons/
-│   ├── icon-192.png
-│   ├── icon-512.png
-│   ├── icon-maskable-192.png
-│   ├── icon-maskable-512.png
-│   ├── apple-touch-icon.png
-│   ├── favicon-32.png
-│   ├── favicon-16.png
-│   └── favicon.ico
-└── README.md
+index.html
+manifest.json
+sw.js
+icon-192.png
+icon-512.png
+icon-maskable-192.png
+icon-maskable-512.png
+apple-touch-icon.png
+favicon.ico
+favicon-16.png
+favicon-32.png
 ```
 
-> اگر پوشه `basaeer-portal` را داخل مخزن بگذارید، آدرس می‌شود  
-> `https://USERNAME.github.io/REPO/basaeer-portal/`  
-> و باید همان آدرس را باز کنید. بهتر است **محتویات** پوشه را در ریشه مخزن بریزید.
+پوشه `icons` اختیاری است (نسخه پشتیبان همان فایل‌ها).
 
-## انتشار روی GitHub Pages
+## انتشار
 
-1. مخزن بسازید.
-2. **محتویات** این پوشه را در ریشه مخزن آپلود کنید (نه خود پوشه تو در تو، مگر عمداً).
-3. Settings → Pages → Branch: `main` / root.
-4. چند دقیقه صبر کنید تا HTTPS فعال شود.
-5. سایت را با آدرس `https://...` باز کنید (نه `http://` و نه فایل محلی).
+1. محتویات را در ریشه مخزن بریزید.
+2. Settings → Pages → branch main / root.
+3. سایت را با `https://USERNAME.github.io/REPO/` باز کنید.
+4. یک‌بار Clear site data در کروم بزنید و رفرش سخت.
 
-## رمز پیش‌فرض مدیریت
-
-`Raha!5831` — بعد از اولین ورود عوض کنید.
-
-## اگر کروم «Can't install» زد
-
-این‌ها را چک کنید:
-
-1. **حتماً روی HTTPS** باشید (GitHub Pages خودش HTTPS دارد).
-2. آدرس را مستقیم باز کنید، نه از طریق `file://`.
-3. در DevTools (F12) → **Application** → **Manifest**:
-   - باید بدون خطا باشد
-   - آیکون‌های 192 و 512 باید سبز/قابل بارگذاری باشند
-4. همانجا → **Service Workers**: باید `sw.js` با status activated باشد.
-5. اگر قبلاً نسخه خراب کش شده: Application → Clear storage → Clear site data، بعد رفرش سخت (Ctrl+Shift+R).
-6. در Console اگر خطای 404 برای `icons/...` یا `manifest.json` دیدید، یعنی فایل‌ها آپلود نشده یا مسیر اشتباه است.
-
-## آیکون / لوگو دیده نمی‌شود
-
-- پوشه `icons` را کامل آپلود کرده باشید.
-- بعد از آپلود، Clear site data بزنید و دوباره باز کنید.
-- favicon گاهی تا بستن کامل تب کروم عوض نمی‌شود.
-
-## سامانه تجهیزات (PWA)
-
-آدرس آن را در تنظیمات وارد کنید. برای کارکرد کامل PWA آن سامانه، از دکمه **پنجره جدا** استفاده کنید.
+رمز مدیریت پیش‌فرض: `Raha!5831`

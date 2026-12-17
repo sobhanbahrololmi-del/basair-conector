@@ -11,11 +11,11 @@
 <meta name="apple-mobile-web-app-title" content="بصائر">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icons/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <title>درگاه مرکزی مجموعه بصائر</title>
 <style>
 :root{--bg:#101216;--panel:#191d23;--panel2:#20252d;--line:rgba(255,255,255,.09);--muted:#9299a5;--text:#f4f1e9;--gold:#c8a96b;--gold2:#e0c58b;--red:#b56b62;--green:#75a88a;--shadow:0 24px 70px rgba(0,0,0,.35)}
@@ -67,7 +67,7 @@ button,input{font:inherit}button{cursor:pointer}.shell{max-width:1180px;margin:a
 <div class="shell" id="home">
  <header class="topbar">
   <div class="brand">
-   <div class="brand-mark"><img src="icons/icon-192.png" alt="بصائر" width="48" height="48" onerror="this.style.display='none';this.parentNode.textContent='ب'"></div>
+   <div class="brand-mark"><img src="icon-192.png" alt="بصائر" width="48" height="48" onerror="this.style.display='none';this.parentNode.textContent='ب'"></div>
    <div>
     <div class="brand-name">مجموعه فرهنگی بصائر</div>
     <div class="brand-sub">مرکز دسترسی سامانه‌ها</div>
@@ -372,14 +372,13 @@ async function runPwaDiagnostics(){
   setDiag('manifest', true, 'باشه');
  }catch(e){setDiag('manifest', false, 'خطا: '+(e.message||e));}
  // icons
- for(const [key,path] of [['i192','icons/icon-192.png'],['i512','icons/icon-512.png']]){
+ for(const [key,path] of [['i192','icon-192.png'],['i512','icon-512.png']]){
   try{
+   const abs=new URL(path, location.href).href;
    const r=await fetch(path,{cache:'no-cache'});
-   if(!r.ok)throw new Error('HTTP '+r.status);
-   const ct=(r.headers.get('content-type')||'');
-   if(ct && !ct.includes('image') && !ct.includes('octet')){ /* soft */ }
+   if(!r.ok)throw new Error(r.status+' @ '+abs);
    setDiag(key, true, 'باشه');
-  }catch(e){setDiag(key, false, 'یافت نشد');}
+  }catch(e){setDiag(key, false, String(e.message||e).slice(0,80));}
  }
  // SW
  if(!('serviceWorker' in navigator)){
